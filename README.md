@@ -2,6 +2,8 @@
 
 Record your voice, or open a sound file, and hear it as someone else. It runs in the browser on a phone or a computer. Everything happens on your device: no recording is ever uploaded.
 
+**[Try it now](https://voicechanger.melvindynamic.workers.dev/)**, with nothing to install.
+
 ![The app on a laptop](docs/laptop.png)
 
 <img src="docs/phone.png" alt="The app on a phone" width="260">
@@ -55,6 +57,8 @@ TypeScript and Vite, without a framework.
 | `src/audio/engine.ts` | Microphone, files, playback and saving |
 | `src/ui/` | The page |
 
-MP3 files are made with [lamejs](https://www.npmjs.com/package/@breezystack/lamejs) (LGPL).
-
 Please only change or share other people's voices with their permission.
+
+## Licence
+
+[MIT](LICENSE). MP3 files are made with [lamejs](https://www.npmjs.com/package/@breezystack/lamejs), which has its own licence, the LGPL.
