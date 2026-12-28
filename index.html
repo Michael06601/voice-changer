@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Voice Changer</title>
+    <meta name="description" content="Record your voice or choose a sound file, then hear it as someone else. Everything happens on your device." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fffdf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16120a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>
+        <svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true">
+          <path d="M3 9v6M8.5 4v16M14 8v8M19.5 2v20M25 9v6" />
+        </svg>
+        Voice Changer
+      </h1>
+      <p>Your recordings never leave this device.</p>
+    </header>
+
+    <noscript><p class="noscript">Voice Changer needs JavaScript. Turn it on in your browser settings, then reload.</p></noscript>
+
+    <main id="app" hidden>
+      <section class="stage" id="stage" aria-label="Your recording">
+        <div id="empty">
+          <p class="headline">Say something.<br />Hear it as someone else.</p>
+        </div>
+
+        <div id="recording" hidden>
+          <p class="clock"><span id="clock" role="timer" aria-label="Recording time">0:00</span> <small id="clock-limit"></small></p>
+          <canvas class="meter" id="record-meter" aria-hidden="true"></canvas>
+        </div>
+
+        <div id="player" hidden>
+          <div class="wave-box">
+            <canvas class="waveform" id="waveform" data-testid="waveform" role="slider" tabindex="0" aria-label="Position in the recording"></canvas>
+            <progress id="progress" max="1" value="0" aria-label="Changing the voice" hidden></progress>
+          </div>
+          <div class="transport">
+            <button type="button" class="play" id="play" data-testid="play" aria-label="Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l13-7.5z" /><path class="i-pause" d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" /></svg>
+            </button>
+            <div class="which">
+              <div class="switch" role="group" aria-label="Which version to hear">
+                <button type="button" id="view-original" data-testid="view-original" aria-pressed="false">Original</button>
+                <button type="button" id="view-changed" data-testid="view-changed" aria-pressed="true">Changed</button>
+              </div>
+              <p class="time" id="time">0:00 / 0:00</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="status" id="status" data-testid="status" role="status"></p>
+
+        <div class="ask" id="ask" role="group" aria-labelledby="ask-text" hidden>
+          <p id="ask-text">You haven’t downloaded this one yet. The new one will replace it.</p>
+          <div class="row">
+            <button type="button" class="key" id="ask-keep" data-testid="replace-no">Keep this one</button>
+            <button type="button" class="line" id="ask-replace" data-testid="replace-yes">Replace it</button>
+          </div>
+        </div>
+
+        <div class="keep row" id="keep" hidden>
+          <button type="button" class="key" id="download-mp3" data-testid="download-mp3">Download MP3</button>
+          <button type="button" class="line" id="download-wav" data-testid="download-wav">Download WAV</button>
+          <button type="button" class="line" id="share" data-testid="share" hidden>Share</button>
+        </div>
+
+        <div class="source" id="source">
+          <button type="button" class="record" id="record" data-testid="record"><i aria-hidden="true"></i><span id="record-label">Record</span></button>
+          <button type="button" class="record stop" id="stop-record" data-testid="stop-record" hidden><i aria-hidden="true"></i><span>Stop</span></button>
+          <button type="button" class="line file" id="choose">Choose a sound file</button>
+          <input type="file" id="file-input" data-testid="file-input" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac" aria-label="Sound file" hidden />
+          <p class="hint" id="source-hint"></p>
+        </div>
+      </section>
+
+      <section class="voices" aria-labelledby="voices-title">
+        <h2 id="voices-title">Pick a voice</h2>
+        <div class="presets" id="presets" role="group" aria-labelledby="voices-title"></div>
+        <details class="tune">
+          <summary data-testid="fine-tune"><span>Fine-tune</span> <span class="current" id="voice-name" data-testid="voice-name"></span></summary>
+          <div class="sliders" id="sliders"></div>
+          <button type="button" class="line" id="reset" data-testid="reset">Reset</button>
+        </details>
+      </section>
+
+      <section class="live" id="live-section" aria-labelledby="live-title">
+        <div class="live-text">
+          <h2 id="live-title">Try it live</h2>
+          <p id="live-note"></p>
+          <p class="warn"><strong>Wear headphones.</strong> Without them the sound loops back and squeals.</p>
+          <p class="problem" id="live-problem" hidden></p>
+        </div>
+        <canvas class="meter" id="live-meter" aria-hidden="true" hidden></canvas>
+        <button type="button" class="key" id="live" data-testid="live">Start live</button>
+      </section>
+    </main>
+
+    <!-- Keeps play and stop in reach on phones once the main controls have scrolled away. -->
+    <div class="dock" id="dock" role="group" aria-label="Quick controls" hidden>
+      <p id="dock-text" aria-hidden="true"></p>
+      <button type="button" class="key" id="dock-button" data-testid="dock-button"></button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
